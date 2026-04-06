@@ -1,0 +1,13 @@
+{
+  "name": "gh-copilot-chat",
+  "version": "1.0.0",
+  "description": "GitHub Copilot chat client via GitHub Models API",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron ."
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "electron": "^34.0.0"
+  }
+}

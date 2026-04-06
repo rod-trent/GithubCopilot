@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GitHub Copilot Chat</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app">
+
+    <!-- Header -->
+    <header id="header">
+      <div id="header-left">
+        <svg id="copilot-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 2C6.477 2 2 6.477 2 12s4.477 10 10 10 10-4.477 10-10S17.523 2 12 2z" fill="#238636"/>
+          <path d="M8.5 9.5C8.5 8.672 9.172 8 10 8s1.5.672 1.5 1.5S10.828 11 10 11s-1.5-.672-1.5-1.5zm4 0C12.5 8.672 13.172 8 14 8s1.5.672 1.5 1.5S14.828 11 14 11s-1.5-.672-1.5-1.5z" fill="#fff"/>
+          <path d="M7 14c0-2.761 2.239-5 5-5s5 2.239 5 5" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+        <span id="header-title">GitHub Copilot</span>
+      </div>
+      <div id="header-right">
+        <select id="model-select" title="Model">
+          <option value="gpt-4o">gpt-4o</option>
+          <option value="gpt-4o-mini">gpt-4o-mini</option>
+          <option value="o1">o1</option>
+          <option value="o1-mini">o1-mini</option>
+          <option value="o3-mini">o3-mini</option>
+          <option value="Phi-4">Phi-4</option>
+          <option value="Phi-4-mini-instruct">Phi-4-mini</option>
+          <option value="Meta-Llama-3.1-405B-Instruct">Llama-3.1-405B</option>
+          <option value="Meta-Llama-3.3-70B-Instruct">Llama-3.3-70B</option>
+          <option value="Mistral-large-2411">Mistral-large</option>
+          <option value="DeepSeek-R1">DeepSeek-R1</option>
+          <option value="DeepSeek-V3">DeepSeek-V3</option>
+        </select>
+        <button id="clear-btn" title="Clear conversation">
+          <svg viewBox="0 0 16 16" fill="currentColor">
+            <path d="M11 1.75V3h2.25a.75.75 0 0 1 0 1.5H2.75a.75.75 0 0 1 0-1.5H5V1.75C5 .784 5.784 0 6.75 0h2.5C10.216 0 11 .784 11 1.75ZM4.496 6.675l.66 6.6a.25.25 0 0 0 .249.225h5.19a.25.25 0 0 0 .249-.225l.66-6.6a.75.75 0 0 1 1.492.149l-.66 6.6A1.748 1.748 0 0 1 10.595 15h-5.19a1.75 1.75 0 0 1-1.741-1.575l-.66-6.6a.75.75 0 1 1 1.492-.15ZM6.5 1.75V3h3V1.75a.25.25 0 0 0-.25-.25h-2.5a.25.25 0 0 0-.25.25Z"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Token warning banner -->
+    <div id="token-banner" class="hidden">
+      <svg viewBox="0 0 16 16" fill="currentColor">
+        <path d="M6.457 1.047c.659-1.234 2.427-1.234 3.086 0l6.082 11.378A1.75 1.75 0 0 1 14.082 15H1.918a1.75 1.75 0 0 1-1.543-2.575Zm1.763.707a.25.25 0 0 0-.44 0L1.698 13.132a.25.25 0 0 0 .22.368h12.164a.25.25 0 0 0 .22-.368Zm.53 3.996v2.5a.75.75 0 0 1-1.5 0v-2.5a.75.75 0 0 1 1.5 0ZM9 11a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"/>
+      </svg>
+      No GitHub token found. Run <code>gh auth login</code> in your terminal then restart the app.
+    </div>
+
+    <!-- Messages -->
+    <main id="messages"></main>
+
+    <!-- Empty state -->
+    <div id="empty-state">
+      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M12 2C6.477 2 2 6.477 2 12s4.477 10 10 10 10-4.477 10-10S17.523 2 12 2z" fill="#238636" opacity="0.8"/>
+        <path d="M8.5 9.5C8.5 8.672 9.172 8 10 8s1.5.672 1.5 1.5S10.828 11 10 11s-1.5-.672-1.5-1.5zm4 0C12.5 8.672 13.172 8 14 8s1.5.672 1.5 1.5S14.828 11 14 11s-1.5-.672-1.5-1.5z" fill="#fff"/>
+        <path d="M7 14c0-2.761 2.239-5 5-5s5 2.239 5 5" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/>
+      </svg>
+      <p>How can I help you today?</p>
+      <span>Powered by GitHub Models</span>
+    </div>
+
+    <!-- Input area -->
+    <footer id="input-area">
+      <div id="input-wrapper">
+        <textarea
+          id="input"
+          placeholder="Ask Copilot…"
+          rows="1"
+          autocomplete="off"
+          spellcheck="true"
+        ></textarea>
+        <button id="send-btn" disabled title="Send (Enter)">
+          <svg viewBox="0 0 16 16" fill="currentColor">
+            <path d="M.989 8 .064 2.68a1.342 1.342 0 0 1 1.85-1.462l13.402 5.744a1.13 1.13 0 0 1 0 2.076L1.913 14.782a1.343 1.343 0 0 1-1.85-1.463L.99 8Zm.603-5.001L2.336 7.25h6.164a.75.75 0 0 1 0 1.5H2.336l-.744 4.568L13.574 8 1.592 2.999Z"/>
+          </svg>
+        </button>
+      </div>
+      <p id="hint">Press <kbd>Enter</kbd> to send · <kbd>Shift+Enter</kbd> for newline</p>
+    </footer>
+
+  </div>
+  <script src="renderer.js"></script>
+</body>
+</html>
